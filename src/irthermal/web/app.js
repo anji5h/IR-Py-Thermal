@@ -125,6 +125,18 @@ function render(message) {
   el("seq").textContent = `frame ${message.sequence}`;
   el("rate").textContent = `${message.fps.toFixed(1)} fps`;
 
+  try {
+    const tempValue = api(`/cameras/${cameraId}/temperature?x=${x}&y=${y}`);
+    tempValue.then(temp => {
+        tempCoords.textContent = `${degrees(temp.celsius)}`;
+    });
+  }
+  catch (error) {
+    showError(`Could not reach the server: ${error.message}`);
+  }
+
+  el("tempCoordinates").textContent = x >= 0 && y >= 0 ? `${degrees(tempValue.celsius)} °C` : "- C";
+
   renderPoints(message);
   renderTelemetry(message);
 
@@ -363,24 +375,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const upscale = Number.parseFloat(el("upscale-value").textContent);
         x = Math.floor((event.clientX - rect.left) / upscale);
         y = Math.floor((event.clientY - rect.top) / upscale);
-        try {
-            const tempValue = api(`/cameras/${cameraId}/temperature?x=${x}&y=${y}`);
-            tempValue.then(temp => {
-                tempCoords.textContent = ` &deg;C: ${degrees(temp)}`;
-            });
-        }
-        catch (error) {
-            showError(`Could not reach the server: ${error.message}`);
-        }
-        coordinates.textContent =
-            `X: ${x}, ` + `Y: ${y}`;
     });
 
     stream.addEventListener("mouseleave", () => {
         x = -1;
         y = -1;
         coordinates.textContent = "X: —, Y: —";
-        tempCoords.textContent = "- &deg;C";
+        tempCoords.textContent = "- C";
 
     });
 
