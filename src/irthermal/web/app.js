@@ -351,6 +351,7 @@ async function main() {
 document.addEventListener("DOMContentLoaded", () => {
     const stream = document.getElementById("stream");
     const coordinates = document.getElementById("coordinates");
+    const tempCoords = document.getElementById("coordinates");
 
     if (!stream || !coordinates) {
         console.error("Missing video");
@@ -362,15 +363,26 @@ document.addEventListener("DOMContentLoaded", () => {
         const upscale = Number.parseFloat(el("upscale-value").textContent);
         x = Math.floor((event.clientX - rect.left) / upscale);
         y = Math.floor((event.clientY - rect.top) / upscale);
+        try {
+            const tempValue = api(`/cameras/${cameraId}/temperature?x=${x}&y=${y}`);
+            tempValue.then(temp => {
+                tempCoords.textContent = ` &deg;C: ${degrees(temp)}`;
+            });
+        }
+        catch (error) {
+            showError(`Could not reach the server: ${error.message}`);
+        }
         coordinates.textContent =
-            `X: ${x}, ` +
-            `Y: ${y}`;
+            `X: ${x}, ` + `Y: ${y}`;
+        tempCoords.textContent = ` &deg;C`;
     });
 
     stream.addEventListener("mouseleave", () => {
         x = -1;
         y = -1;
         coordinates.textContent = "X: —, Y: —";
+        tempCoords.textContent = "- &deg;C";
+
     });
 
     stream.addEventListener("mousedown", async (event) => {
