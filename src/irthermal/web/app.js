@@ -351,7 +351,7 @@ async function main() {
 document.addEventListener("DOMContentLoaded", () => {
     const stream = document.getElementById("stream");
     const coordinates = document.getElementById("coordinates");
-    const tempCoords = document.getElementById("coordinates");
+    const tempCoords = document.getElementById("tempCoordinates");
 
     if (!stream || !coordinates) {
         console.error("Missing video");
@@ -374,7 +374,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         coordinates.textContent =
             `X: ${x}, ` + `Y: ${y}`;
-        tempCoords.textContent = ` &deg;C`;
     });
 
     stream.addEventListener("mouseleave", () => {
