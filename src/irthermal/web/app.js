@@ -124,12 +124,9 @@ function setLink(live) {
 function render(message) {
   el("seq").textContent = `frame ${message.sequence}`;
   el("rate").textContent = `${message.fps.toFixed(1)} fps`;
-
+  const tempValue = "";
   try {
-    const tempValue = api(`/cameras/${cameraId}/temperature?x=${x}&y=${y}`);
-    tempValue.then(temp => {
-        tempCoords.textContent = `${degrees(temp.celsius)}`;
-    });
+    tempValue = api(`/cameras/${cameraId}/temperature?x=${x}&y=${y}`);
   }
   catch (error) {
     showError(`Could not reach the server: ${error.message}`);
